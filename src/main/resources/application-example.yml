@@ -1,0 +1,52 @@
+swift-validator:
+  validation:
+    stop-on-fatal: true
+    maximum-errors: 500
+    default-profile: DEFAULT_MT
+    semantic-validation-enabled: true
+    anomaly-detection-enabled: true
+    linkage-validation-enabled: true
+  message:
+    maximum-size-bytes: 1048576
+    raw-message-retention-enabled: false
+  duplicate:
+    redis-window-seconds: 3600
+    database-window-days: 30
+  model:
+    enabled: true
+    model-path: /models/swift-error-classifier.onnx
+    tokenizer-path: /models/tokenizer
+    confidence-threshold: 0.85
+    review-threshold: 0.75
+    timeout-milliseconds: 1000
+    warmup-enabled: true
+  cache:
+    rules-ttl-seconds: 1800
+    reference-data-ttl-seconds: 3600
+    schemas-ttl-seconds: 3600
+    linkage-ttl-seconds: 1800
+  mt54x:
+    amount-tolerance: 0.01
+    validate-settlement-calendar: true
+    validate-market-cutoff: true
+    require-instruction-linkage: false
+  security:
+    raw-message-logging-enabled: false
+    masking-enabled: true
+  infrastructure:
+    postgres:
+      url: jdbc:postgresql://localhost:5432/swift_validator
+      username: swift_validator
+      password: ${SWIFT_VALIDATOR_DB_PASSWORD}
+    redis:
+      host: localhost
+      port: 6379
+      password: ${SWIFT_VALIDATOR_REDIS_PASSWORD:}
+    kafka:
+      bootstrap-servers: localhost:9092
+      enabled: false
+    minio:
+      endpoint: http://localhost:9000
+      access-key: ${SWIFT_VALIDATOR_MINIO_ACCESS_KEY}
+      secret-key: ${SWIFT_VALIDATOR_MINIO_SECRET_KEY}
+      bucket: swift-validator-artifacts
