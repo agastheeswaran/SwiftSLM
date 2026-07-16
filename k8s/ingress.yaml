@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: swift-validator
+  namespace: swift-validator
+spec:
+  rules:
+    - host: swift-validator.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: swift-validator
+                port:
+                  number: 80

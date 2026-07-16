@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: swift-validator
+  namespace: swift-validator
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: swift-validator
+  template:
+    metadata:
+      labels:
+        app: swift-validator
+    spec:
+      serviceAccountName: swift-validator
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: app
+          image: swift-validator:0.1.0
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: swift-validator-config
+            - secretRef:
+                name: swift-validator-secrets
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 1
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL

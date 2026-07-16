@@ -1,0 +1,6 @@
+apiVersion: v2
+name: swift-intelligent-validator
+description: SWIFT Intelligent Message Validator
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

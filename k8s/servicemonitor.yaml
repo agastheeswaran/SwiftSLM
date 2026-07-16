@@ -1,0 +1,12 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: swift-validator
+  namespace: swift-validator
+spec:
+  selector:
+    matchLabels:
+      app: swift-validator
+  endpoints:
+    - port: http
+      path: /actuator/prometheus

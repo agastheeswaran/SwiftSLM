@@ -1,0 +1,3041 @@
+# Final Project Generation Prompt
+
+# SWIFT Message Validation Platform with Configurable Rule Engine and Small Language Model
+
+Act as a senior Java architect, Spring Boot developer, SWIFT financial-messaging specialist, ISO 20022 specialist, machine-learning engineer, database architect, security engineer, QA engineer and DevOps engineer.
+
+Design and generate a production-ready application named:
+
+**SWIFT Intelligent Message Validator**
+
+The project must be implemented using Java and Spring Boot.
+
+The platform must validate SWIFT financial messages using:
+
+1. Deterministic message-format validation
+2. MT block, sequence, tag, qualifier and field validation
+3. ISO 20022 XML and XSD validation
+4. Configurable validation rules
+5. Cross-field validation
+6. Business-rule validation
+7. Reference-data validation
+8. Duplicate detection
+9. Instruction, confirmation and status-message linkage
+10. Small Language Model semantic validation
+11. Statistical anomaly detection
+12. Human-readable error explanations
+13. Correction suggestions
+14. Rule versioning
+15. Maker-checker approval workflows
+16. Model registration and approval
+17. Human-review feedback
+18. Complete audit history
+
+The system must be secure, modular, version-aware, scalable and suitable for regulated financial environments.
+
+---
+
+# 1. Fundamental Design Principle
+
+Use a hybrid validation architecture.
+
+Deterministic validation must remain authoritative.
+
+The Small Language Model must only assist with:
+
+* Semantic inconsistency detection
+* Probable field-mapping errors
+* Unusual field combinations
+* Probable use of the wrong SWIFT message type
+* Missing contextual information
+* Status and reason inconsistencies
+* Contradictory narrative information
+* Human-readable error explanations
+* Suggested corrections
+* Manual-review recommendations
+
+The Small Language Model must never:
+
+* Approve a structurally invalid message
+* Override deterministic errors
+* Silently modify message content
+* Independently release or reject a payment or securities settlement
+* Process unmasked customer information unless explicitly approved
+* Execute arbitrary code or rule expressions
+
+Use the following validation-authority order:
+
+```text
+1. Message transport and security checks
+2. Official MT format or MX XSD validation
+3. Message-version and usage-guideline validation
+4. Deterministic configurable rules
+5. Reference-data validation
+6. Duplicate and linkage validation
+7. Statistical anomaly detection
+8. Small Language Model findings
+9. Human review
+```
+
+---
+
+# 2. Supported SWIFT Messages
+
+## 2.1 FIN MT payment and account messages
+
+Initially support:
+
+* MT103
+* MT202
+* MT202 COV
+* MT940
+* MT950
+
+## 2.2 SWIFT MT54x securities settlement messages
+
+Support the complete MT540–MT549 family:
+
+* MT540 – Receive Free
+* MT541 – Receive Against Payment
+* MT542 – Deliver Free
+* MT543 – Deliver Against Payment
+* MT544 – Receive Free Confirmation
+* MT545 – Receive Against Payment Confirmation
+* MT546 – Deliver Free Confirmation
+* MT547 – Deliver Against Payment Confirmation
+* MT548 – Settlement Status and Processing Advice
+* MT549 – Request for Statement or Status Advice
+
+Use `MT54X` as the message-family identifier while preserving the exact message type in all parsed data, validation results, rules, audit records and APIs.
+
+## 2.3 ISO 20022 MX messages
+
+Initially support:
+
+* pacs.008
+* pacs.009
+* pain.001
+* pain.002
+* camt.052
+* camt.053
+* camt.054
+
+The architecture must support additional message types and new standards-release versions without major code changes.
+
+---
+
+# 3. Technology Stack
+
+Use:
+
+## Backend
+
+* Java 21
+* Spring Boot 3.x
+* Spring Web
+* Spring Validation
+* Spring Data JPA
+* Spring Security
+* Spring OAuth2 Resource Server
+* Spring Cache
+* Spring Actuator
+* Spring Retry
+* Spring Batch where useful
+* Spring Kafka for optional asynchronous processing
+
+## Persistence and infrastructure
+
+* PostgreSQL
+* Flyway
+* Hibernate/JPA
+* Redis
+* Kafka in KRaft mode
+* MinIO or an S3-compatible object store
+
+Use object storage for:
+
+* XSD files
+* Rule artifacts
+* Model files
+* Tokenizers
+* Training datasets
+* Evaluation reports
+* Import files
+* Export files
+
+## Rule engine
+
+Implement a safe hybrid rule engine supporting:
+
+* Java rule implementations
+* Regular expressions
+* JSON rule definitions
+* A restricted expression language
+* Cross-field comparisons
+* Conditional rules
+* Reference-data lookups
+* Repository lookups
+* Checksum validation
+* Duplicate validation
+* Optional Drools integration
+
+Do not allow:
+
+* Arbitrary Java execution
+* Arbitrary JavaScript
+* Shell commands
+* Python execution from rule configuration
+* Unrestricted Spring Expression Language
+* Unrestricted SQL execution
+
+## Machine learning
+
+Use:
+
+* ONNX Runtime Java or Deep Java Library
+* Local inference
+* Hugging Face-compatible tokenizers where required
+* Python-based training scripts in a separate module
+* ONNX model export
+* Optional model quantization
+
+Suggested models:
+
+* MiniLM
+* DistilBERT
+* TinyBERT
+* T5-small
+* FLAN-T5-small
+
+## Testing
+
+Use:
+
+* JUnit 5
+* Mockito
+* AssertJ
+* Testcontainers
+* WireMock
+* Spring Boot integration tests
+* XML schema validation tests
+* Rule-engine tests
+* Model-inference tests
+* Security tests
+
+## Documentation and operations
+
+Use:
+
+* OpenAPI 3
+* Swagger UI
+* Docker
+* Docker Compose
+* Kubernetes
+* Helm
+* Prometheus
+* Grafana
+* OpenTelemetry
+* Structured JSON logging
+
+---
+
+# 4. Project Architecture
+
+Create a Maven multi-module project:
+
+```text
+swift-intelligent-validator/
+├── pom.xml
+├── common/
+├── security/
+├── validation-api/
+├── admin-api/
+├── message-ingestion/
+├── message-parser/
+├── mt-parser/
+├── mt54x-parser/
+├── mx-parser/
+├── canonical-message-model/
+├── securities-settlement-model/
+├── schema-validation/
+├── validation-core/
+├── rule-engine/
+├── rule-management/
+├── reference-data/
+├── securities-reference-data/
+├── duplicate-detection/
+├── settlement-linkage-service/
+├── model-inference/
+├── anomaly-detection/
+├── settlement-anomaly-detection/
+├── model-management/
+├── validation-audit/
+├── feedback-service/
+├── review-service/
+├── notification-service/
+├── training-data-service/
+├── model-training/
+├── docker/
+├── helm/
+├── scripts/
+└── documentation/
+```
+
+Avoid circular dependencies.
+
+Use domain-oriented packages.
+
+Each module must have a clear responsibility and its own unit tests.
+
+---
+
+# 5. Validation Pipeline
+
+Implement the following processing pipeline:
+
+```text
+Incoming SWIFT Message
+        |
+        v
+Authentication and Authorization
+        |
+        v
+Transport and Payload Security Validation
+        |
+        v
+Message Standard and Type Detection
+        |
+        v
+MT Parser or MX Parser
+        |
+        v
+Canonical Message Conversion
+        |
+        v
+MT Structure or MX XSD Validation
+        |
+        v
+Mandatory Field Validation
+        |
+        v
+Field-Level Format Validation
+        |
+        v
+Cross-Field Validation
+        |
+        v
+Business-Rule Validation
+        |
+        v
+Reference-Data Validation
+        |
+        v
+Duplicate and Idempotency Validation
+        |
+        v
+Settlement Linkage Validation
+        |
+        v
+Small Language Model Analysis
+        |
+        v
+Anomaly Detection
+        |
+        v
+Validation Result Aggregation
+        |
+        v
+VALID / VALID_WITH_WARNINGS / INVALID /
+REVIEW_REQUIRED / TECHNICAL_FAILURE
+        |
+        v
+Audit, Metrics, Review and Feedback
+```
+
+Implement each validation stage as an independently testable component.
+
+Use a chain-of-responsibility, pipeline or strategy pattern.
+
+Validation profiles must be able to enable or disable individual stages.
+
+---
+
+# 6. Common Enums
+
+Create:
+
+```java
+public enum MessageStandard {
+    MT,
+    MX
+}
+```
+
+```java
+public enum ValidationStatus {
+    VALID,
+    VALID_WITH_WARNINGS,
+    INVALID,
+    REVIEW_REQUIRED,
+    TECHNICAL_FAILURE
+}
+```
+
+```java
+public enum RuleSeverity {
+    INFO,
+    WARNING,
+    ERROR,
+    FATAL
+}
+```
+
+```java
+public enum ValidationStage {
+    TRANSPORT,
+    PARSING,
+    SCHEMA,
+    STRUCTURE,
+    MANDATORY,
+    FORMAT,
+    LENGTH,
+    CODE_LIST,
+    CHECKSUM,
+    CROSS_FIELD,
+    CONDITIONAL,
+    BUSINESS,
+    REFERENCE_DATA,
+    DUPLICATE,
+    LINKAGE,
+    SEMANTIC,
+    ANOMALY
+}
+```
+
+```java
+public enum ErrorSource {
+    PARSER,
+    XSD,
+    FORMAT_VALIDATOR,
+    RULE_ENGINE,
+    REFERENCE_DATA,
+    DUPLICATE_DETECTOR,
+    LINKAGE_VALIDATOR,
+    SMALL_LANGUAGE_MODEL,
+    ANOMALY_MODEL
+}
+```
+
+---
+
+# 7. MT Parser
+
+Create a reusable SWIFT MT parser.
+
+Support:
+
+* Basic Header Block 1
+* Application Header Block 2
+* User Header Block 3
+* Text Block 4
+* Trailer Block 5
+* Field ordering
+* Field options
+* Multiline fields
+* Repeated fields
+* Sequence markers
+* Qualifiers
+* Component parsing
+* Character-set validation
+* Invalid delimiter detection
+* Unsupported tag detection
+* Original field-order preservation
+* Unknown-field preservation
+
+Create:
+
+```java
+public class MtMessage {
+
+    private MtBlock1 basicHeader;
+    private MtBlock2 applicationHeader;
+    private Map<String, List<String>> userHeaderFields;
+    private List<MtField> textFields;
+    private Map<String, List<String>> trailerFields;
+    private String messageType;
+    private String standardsRelease;
+    private String rawMessage;
+}
+```
+
+```java
+public class MtField {
+
+    private String tag;
+    private String option;
+    private String value;
+    private List<String> lines;
+    private Integer sequence;
+}
+```
+
+Create message-specific field extractors for:
+
+* MT103
+* MT202
+* MT202 COV
+* MT940
+* MT950
+
+Do not place all parsing logic in one class.
+
+---
+
+# 8. MT54x Sequence-Aware Parser
+
+Create a dedicated sequence-aware parser for MT540 through MT549.
+
+The parser must not treat an MT54x message as only a flat tag map.
+
+Support:
+
+* General information sequences
+* Linkage sequences
+* Trade-detail sequences
+* Financial-instrument attributes
+* Financial-instrument account details
+* Settlement details
+* Settlement parties
+* Cash parties
+* Amount sequences
+* Quantity sequences
+* Status sequences
+* Reason sequences
+* Repetitive sequences
+* Nested subsequences
+* Qualified fields
+* Data source schemes
+* Sequence occurrences
+* Field components
+* Balanced sequence markers
+* Message-specific sequence rules
+* Standards-release-specific field definitions
+
+Create:
+
+```java
+public class MtSequence {
+
+    private String sequenceName;
+    private String qualifier;
+    private Integer occurrence;
+    private List<MtField> fields;
+    private List<MtSequence> childSequences;
+}
+```
+
+```java
+public class Mt54xMessage {
+
+    private String messageType;
+    private String standardsRelease;
+    private MtBlock1 basicHeader;
+    private MtBlock2 applicationHeader;
+    private Map<String, List<String>> userHeaderFields;
+    private List<MtSequence> sequences;
+    private Map<String, List<String>> trailerFields;
+    private String rawMessage;
+}
+```
+
+Create:
+
+```java
+public record QualifiedMtField(
+        String tag,
+        String option,
+        String qualifier,
+        String dataSourceScheme,
+        String rawValue,
+        Map<String, String> components,
+        String sequenceName,
+        Integer occurrence
+) {
+}
+```
+
+Support field paths such as:
+
+```text
+GENL.20C.SEME
+GENL.23G
+GENL.98A.PREP
+LINK.20C.RELA
+TRADDET.98A.TRAD
+TRADDET.98A.SETT
+TRADDET.35B.ISIN
+TRADDET.36B.SETT
+FIAC.97A.SAFE
+SETDET.22F.SRTY
+SETDET.22F.STCO
+SETPRTY.95P.PSET
+SETPRTY.95P.DEAG
+SETPRTY.95P.REAG
+SETPRTY.95P.BUYR
+SETPRTY.95P.SELL
+AMT.19A.SETT
+STAT.25D.SETT
+REAS.24B.SETT
+```
+
+Rules must be able to target:
+
+* Sequence
+* Sequence occurrence
+* Tag
+* Field option
+* Qualifier
+* Data source scheme
+* Field component
+* Relationship between two qualified fields
+
+---
+
+# 9. MT54x Classification
+
+Create:
+
+```java
+public enum Mt54xBusinessFunction {
+    RECEIVE_FREE,
+    RECEIVE_AGAINST_PAYMENT,
+    DELIVER_FREE,
+    DELIVER_AGAINST_PAYMENT,
+    RECEIVE_FREE_CONFIRMATION,
+    RECEIVE_AGAINST_PAYMENT_CONFIRMATION,
+    DELIVER_FREE_CONFIRMATION,
+    DELIVER_AGAINST_PAYMENT_CONFIRMATION,
+    SETTLEMENT_STATUS_ADVICE,
+    STATUS_REQUEST
+}
+```
+
+```java
+public enum SettlementDirection {
+    RECEIVE,
+    DELIVER
+}
+```
+
+```java
+public enum SettlementPaymentType {
+    FREE_OF_PAYMENT,
+    AGAINST_PAYMENT
+}
+```
+
+```java
+public enum SettlementMessageRole {
+    INSTRUCTION,
+    CONFIRMATION,
+    STATUS_ADVICE,
+    STATUS_REQUEST
+}
+```
+
+Map:
+
+```text
+MT540 -> RECEIVE, FREE_OF_PAYMENT, INSTRUCTION
+MT541 -> RECEIVE, AGAINST_PAYMENT, INSTRUCTION
+MT542 -> DELIVER, FREE_OF_PAYMENT, INSTRUCTION
+MT543 -> DELIVER, AGAINST_PAYMENT, INSTRUCTION
+MT544 -> RECEIVE, FREE_OF_PAYMENT, CONFIRMATION
+MT545 -> RECEIVE, AGAINST_PAYMENT, CONFIRMATION
+MT546 -> DELIVER, FREE_OF_PAYMENT, CONFIRMATION
+MT547 -> DELIVER, AGAINST_PAYMENT, CONFIRMATION
+MT548 -> STATUS_ADVICE
+MT549 -> STATUS_REQUEST
+```
+
+---
+
+# 10. Secure MX Parser and Schema Registry
+
+Implement secure XML processing.
+
+Requirements:
+
+* Disable external entities
+* Disable DTD processing
+* Prevent XML External Entity attacks
+* Enforce message-size limits
+* Validate XML namespaces
+* Detect ISO 20022 message type
+* Detect message version
+* Parse Business Application Header
+* Parse Document body
+* Preserve the raw XML hash
+* Validate against versioned XSD
+* Return XPath-like field paths for validation errors
+
+Create a schema registry containing:
+
+* ID
+* Message identifier
+* Message version
+* Namespace
+* XSD object-storage path
+* XSD checksum
+* Effective date
+* Expiry date
+* Status
+* Active flag
+* Uploaded by
+* Created at
+* Approved by
+* Approved at
+* Activated at
+
+Allow several XSD versions to coexist.
+
+Use JAXB or generated bindings where appropriate, but keep canonical mapping independent from generated classes.
+
+---
+
+# 11. Canonical Message Model
+
+Convert both MT and MX messages into a common canonical representation.
+
+Create:
+
+```java
+public record CanonicalSwiftMessage(
+        String internalMessageId,
+        MessageStandard standard,
+        String messageFamily,
+        String messageType,
+        String messageVersion,
+        String senderBic,
+        String receiverBic,
+        String transactionReference,
+        OffsetDateTime creationTime,
+        LocalDate settlementDate,
+        String currency,
+        BigDecimal amount,
+        Party debtor,
+        Party creditor,
+        Party debtorAgent,
+        Party creditorAgent,
+        RemittanceInformation remittanceInformation,
+        ChargesInformation chargesInformation,
+        Mt54xCanonicalMessage securitiesSettlement,
+        Map<String, Object> fields,
+        String rawMessageHash
+) {
+}
+```
+
+Create:
+
+```java
+public record Party(
+        String name,
+        String accountNumber,
+        String iban,
+        String bic,
+        String country,
+        PostalAddress address,
+        Map<String, String> identifiers
+) {
+}
+```
+
+Create:
+
+```java
+public record Mt54xCanonicalMessage(
+        String messageReference,
+        String relatedReference,
+        String commonReference,
+        String accountOwnerReference,
+        String safekeepingAccount,
+        String securitiesAccount,
+        String placeOfSettlement,
+        String deliveringAgent,
+        String receivingAgent,
+        String buyer,
+        String seller,
+        String tradeReference,
+        String settlementTransactionType,
+        String settlementCondition,
+        String financialInstrumentIdentification,
+        String isin,
+        String instrumentDescription,
+        BigDecimal quantity,
+        String quantityType,
+        BigDecimal settlementAmount,
+        String settlementCurrency,
+        BigDecimal dealPrice,
+        String dealPriceCurrency,
+        LocalDate tradeDate,
+        LocalDate settlementDate,
+        LocalTime settlementTime,
+        SettlementDirection direction,
+        SettlementPaymentType paymentType,
+        SettlementMessageRole messageRole,
+        Mt54xBusinessFunction businessFunction,
+        String settlementStatus,
+        String reasonCode,
+        Map<String, Object> additionalFields
+) {
+}
+```
+
+Never expose JPA entities directly from controllers.
+
+Never log complete raw messages, customer names, accounts, IBANs, securities accounts or narrative fields.
+
+---
+
+# 12. Configurable Rule Engine
+
+Create a rule engine supporting these categories:
+
+```java
+public enum RuleCategory {
+    STRUCTURE,
+    MANDATORY,
+    FORMAT,
+    LENGTH,
+    REGEX,
+    CODE_LIST,
+    CHECKSUM,
+    CROSS_FIELD,
+    CONDITIONAL,
+    BUSINESS,
+    REFERENCE_DATA,
+    DUPLICATE,
+    LINKAGE,
+    SEMANTIC,
+    ANOMALY
+}
+```
+
+Support operators:
+
+```text
+EQUALS
+NOT_EQUALS
+EMPTY
+NOT_EMPTY
+MATCHES
+NOT_MATCHES
+MIN_LENGTH
+MAX_LENGTH
+EXACT_LENGTH
+GREATER_THAN
+GREATER_THAN_OR_EQUAL
+LESS_THAN
+LESS_THAN_OR_EQUAL
+BETWEEN
+IN
+NOT_IN
+CONTAINS
+STARTS_WITH
+ENDS_WITH
+FIELD_EQUALS_FIELD
+FIELD_NOT_EQUALS_FIELD
+DATE_BEFORE
+DATE_AFTER
+DATE_NOT_IN_PAST
+CHECKSUM_VALID
+IBAN_VALID
+ISIN_VALID
+BIC_VALID
+IN_REFERENCE_SET
+NOT_IN_REFERENCE_SET
+UNIQUE
+CUSTOM_FUNCTION
+```
+
+Create:
+
+```java
+public interface ValidationRuleExecutor {
+
+    boolean supports(ValidationRule rule);
+
+    List<ValidationError> execute(
+            ValidationRule rule,
+            CanonicalSwiftMessage message,
+            ValidationContext context
+    );
+}
+```
+
+Create implementations for:
+
+* Required-field rules
+* Regex rules
+* Length rules
+* Value-comparison rules
+* Date rules
+* Cross-field rules
+* Conditional rules
+* Reference-data rules
+* BIC rules
+* IBAN rules
+* ISIN rules
+* Duplicate rules
+* Settlement-linkage rules
+* Java custom rules
+* Model-based rules
+
+Create a `RuleExecutorRegistry`.
+
+Rules must execute in a stable configured order.
+
+Support stop-on-fatal behavior.
+
+---
+
+# 13. Safe JSON Rule Format
+
+Use a safe JSON rule definition.
+
+Example:
+
+```json
+{
+  "ruleCode": "MT103-32A-001",
+  "ruleName": "Validate field 32A",
+  "messageStandard": "MT",
+  "messageFamily": "PAYMENT",
+  "messageType": "MT103",
+  "messageVersion": "SR2026",
+  "category": "FORMAT",
+  "severity": "ERROR",
+  "executionOrder": 100,
+  "condition": {
+    "field": "32A",
+    "operator": "NOT_EMPTY"
+  },
+  "validation": {
+    "field": "32A",
+    "operator": "MATCHES",
+    "value": "^[0-9]{6}[A-Z]{3}[0-9]{1,15},[0-9]{0,2}$"
+  },
+  "error": {
+    "code": "INVALID_FIELD_32A",
+    "message": "Field 32A must contain value date, currency and amount.",
+    "suggestion": "Use YYMMDD followed by an ISO currency and amount."
+  },
+  "active": true
+}
+```
+
+MT541 example:
+
+```json
+{
+  "ruleCode": "MT541-SETT-AMOUNT-001",
+  "ruleName": "Settlement amount required",
+  "messageStandard": "MT",
+  "messageFamily": "MT54X",
+  "messageType": "MT541",
+  "category": "MANDATORY",
+  "severity": "ERROR",
+  "executionOrder": 300,
+  "condition": {
+    "field": "messageType",
+    "operator": "EQUALS",
+    "value": "MT541"
+  },
+  "validation": {
+    "field": "AMT.19A.SETT.amount",
+    "operator": "GREATER_THAN",
+    "value": 0
+  },
+  "error": {
+    "code": "SETTLEMENT_AMOUNT_REQUIRED",
+    "message": "A settlement amount is required for an MT541 receive-against-payment instruction.",
+    "suggestion": "Provide a valid currency and positive settlement amount."
+  },
+  "active": true
+}
+```
+
+MT540 example:
+
+```json
+{
+  "ruleCode": "MT540-FOP-001",
+  "ruleName": "Free-of-payment consistency",
+  "messageStandard": "MT",
+  "messageFamily": "MT54X",
+  "messageType": "MT540",
+  "category": "CROSS_FIELD",
+  "severity": "ERROR",
+  "executionOrder": 320,
+  "validation": {
+    "all": [
+      {
+        "field": "securitiesSettlement.paymentType",
+        "operator": "EQUALS",
+        "value": "FREE_OF_PAYMENT"
+      },
+      {
+        "field": "securitiesSettlement.settlementAmount",
+        "operator": "EMPTY"
+      }
+    ]
+  },
+  "error": {
+    "code": "FREE_PAYMENT_CONTRADICTION",
+    "message": "The free-of-payment instruction contains contradictory payment details.",
+    "suggestion": "Remove payment details or verify whether an against-payment message type is required."
+  },
+  "active": true
+}
+```
+
+---
+
+# 14. Rule Persistence Model
+
+Create entities:
+
+## ValidationRule
+
+Fields:
+
+* id
+* ruleCode
+* ruleName
+* description
+* messageStandard
+* messageFamily
+* messageType
+* messageVersion
+* category
+* severity
+* engineType
+* fieldPath
+* conditionJson
+* validationJson
+* expectedValue
+* errorCode
+* errorMessageTemplate
+* suggestionTemplate
+* executionOrder
+* stopOnFailure
+* validFrom
+* validTo
+* active
+* status
+* version
+* previousVersionId
+* changeSummary
+* createdBy
+* createdAt
+* updatedBy
+* updatedAt
+* submittedBy
+* submittedAt
+* approvedBy
+* approvedAt
+* publishedBy
+* publishedAt
+* optimisticLockVersion
+
+## RuleSet
+
+Fields:
+
+* id
+* code
+* name
+* description
+* standard
+* messageFamily
+* messageType
+* version
+* status
+* effectiveFrom
+* effectiveTo
+* active
+* checksum
+* createdBy
+* createdAt
+* approvedBy
+* approvedAt
+
+## RuleSetRule
+
+Fields:
+
+* id
+* ruleSet
+* validationRule
+* executionOrder
+* enabled
+* overrideSeverity
+
+## RuleExecutionAudit
+
+Fields:
+
+* id
+* validationRequestId
+* ruleId
+* ruleCode
+* ruleVersion
+* executionStart
+* executionEnd
+* durationMilliseconds
+* passed
+* severity
+* fieldPath
+* actualValueMasked
+* expectedValueMasked
+* errorCode
+* errorMessage
+
+Add appropriate indexes and constraints.
+
+---
+
+# 15. Maker-Checker Workflow
+
+Create:
+
+```java
+public enum RuleStatus {
+    DRAFT,
+    SUBMITTED,
+    APPROVED,
+    REJECTED,
+    PUBLISHED,
+    ACTIVE,
+    SUSPENDED,
+    RETIRED
+}
+```
+
+Workflow:
+
+```text
+DRAFT
+  -> SUBMITTED
+  -> APPROVED
+  -> PUBLISHED
+  -> ACTIVE
+  -> SUSPENDED or RETIRED
+```
+
+Rules:
+
+* Only a rule maker can create or edit a draft.
+* The creator cannot approve their own rule.
+* Approved rules cannot be edited directly.
+* Editing an approved rule creates a new version.
+* Only approved rules can be published.
+* Only published rules can become active.
+* Rule activation supports effective dates.
+* Rule rollback must be supported.
+* Every action must be audited.
+* Optimistic locking must prevent conflicting edits.
+
+Roles:
+
+* RULE_VIEWER
+* RULE_MAKER
+* RULE_CHECKER
+* RULE_PUBLISHER
+* VALIDATION_USER
+* VALIDATION_REVIEWER
+* REFERENCE_DATA_MAKER
+* REFERENCE_DATA_CHECKER
+* MODEL_ADMIN
+* MODEL_CHECKER
+* AUDITOR
+* SYSTEM_ADMIN
+
+---
+
+# 16. Initial MT103 Validation Rules
+
+Implement:
+
+* Blocks 1, 2 and 4 are required.
+* Message type must be 103.
+* Field 20 is required.
+* Field 20 length and character rules.
+* Field 23B is required.
+* Field 23B contains an allowed code.
+* Field 32A is required.
+* Field 32A date is valid.
+* Field 32A currency is valid.
+* Field 32A amount is positive.
+* Ordering-customer information is present.
+* Beneficiary-customer information is present.
+* Field 71A is present.
+* BIC formats are valid.
+* Sender and receiver BICs are present.
+* Transaction reference is not duplicated.
+* Character set is valid.
+* Field order is valid.
+* Conditional fields are valid.
+* Charge fields are consistent.
+* Settlement date is logically valid.
+
+---
+
+# 17. Initial pacs.008 Validation Rules
+
+Implement:
+
+* XML is well formed.
+* Namespace is supported.
+* XSD validation passes.
+* Business Application Header is present where required.
+* Group header message ID exists.
+* Creation date and time exist.
+* Number of transactions is positive.
+* Declared transaction count matches actual count.
+* Interbank settlement amount is positive.
+* Currency is valid.
+* Settlement date is valid.
+* Payment identification exists.
+* End-to-end ID is handled correctly.
+* Debtor exists.
+* Creditor exists.
+* Debtor agent exists where required.
+* Creditor agent exists where required.
+* BIC values are valid.
+* IBAN values pass checksum validation.
+* Purpose code is supported.
+* Charge bearer is supported.
+* Duplicate message ID is detected.
+* Duplicate transaction ID is detected.
+* Currency fields are consistent.
+* Related amount fields are logically consistent.
+
+---
+
+# 18. MT54x Common Validation Rules
+
+Apply to MT540 through MT549:
+
+* Blocks 1, 2 and 4 are present.
+* Message type is between 540 and 549.
+* Message reference is present and valid.
+* General information sequence is present.
+* Mandatory sequences are in the correct order.
+* Sequence start and end markers are balanced.
+* Field options are valid.
+* Required qualifiers are present.
+* Duplicate non-repetitive qualifiers are rejected.
+* Unsupported qualifiers are detected.
+* Date formats are valid.
+* Amount formats are valid.
+* Quantity formats are valid.
+* Positive quantities are enforced where required.
+* Currency codes exist in reference data.
+* BIC syntax is valid.
+* ISIN checksum is valid where provided.
+* Settlement date is not before trade date unless allowed.
+* Duplicate message references are detected.
+* Sender and receiver BICs are present.
+* Place of settlement is present where required.
+* Safekeeping or securities account is present where required.
+* Standards-release field rules are enforced.
+* Unknown or contradictory field combinations are reported.
+
+---
+
+# 19. MT540–MT543 Instruction Rules
+
+## MT540 – Receive Free
+
+Validate:
+
+* Direction is RECEIVE.
+* Payment type is FREE_OF_PAYMENT.
+* Financial instrument identification is present.
+* Settlement quantity is positive.
+* Settlement date is present.
+* Delivering agent is present where required.
+* Receiving or safekeeping account is present.
+* Payment fields do not contradict free-of-payment processing.
+* Settlement parties are logically consistent.
+
+## MT541 – Receive Against Payment
+
+Validate:
+
+* Direction is RECEIVE.
+* Payment type is AGAINST_PAYMENT.
+* Settlement amount is mandatory.
+* Settlement currency is mandatory.
+* Settlement amount is positive.
+* Securities quantity is positive.
+* Settlement date is present.
+* Delivering agent is present where required.
+* Receiving account is present.
+* Securities and cash settlement information are compatible.
+* Deal price, quantity and settlement amount are logically consistent when present.
+
+## MT542 – Deliver Free
+
+Validate:
+
+* Direction is DELIVER.
+* Payment type is FREE_OF_PAYMENT.
+* Financial instrument identification is present.
+* Settlement quantity is positive.
+* Settlement date is present.
+* Receiving agent is present where required.
+* Delivering or safekeeping account is present.
+* Payment fields do not contradict free-of-payment processing.
+
+## MT543 – Deliver Against Payment
+
+Validate:
+
+* Direction is DELIVER.
+* Payment type is AGAINST_PAYMENT.
+* Settlement amount is mandatory.
+* Settlement currency is mandatory.
+* Settlement amount is positive.
+* Securities quantity is positive.
+* Settlement date is present.
+* Receiving agent is present where required.
+* Delivering account is present.
+* Cash-account details are present where required.
+* Securities and cash settlement details are compatible.
+
+---
+
+# 20. MT544–MT547 Confirmation Rules
+
+Validate:
+
+* Confirmation reference is present.
+* Related instruction reference is present where required.
+* Direction matches the confirmation type.
+* Payment type matches the confirmation type.
+* Confirmed quantity is valid.
+* Settlement amount is present for against-payment confirmations.
+* Confirmed settlement date is present.
+* Financial instrument matches the original instruction.
+* Safekeeping account matches where applicable.
+* Settlement parties match the instruction.
+* Partial settlement details are valid.
+* Cancellation or reversal indicators are valid.
+* Duplicate confirmation is detected.
+* Confirmation does not contradict the original instruction.
+
+---
+
+# 21. MT548 Rules
+
+Validate:
+
+* Related reference is present.
+* Settlement status is present.
+* Status qualifier is valid.
+* Reason code is valid.
+* Status and reason combination is allowed.
+* Status date and time are valid.
+* Financial-instrument details are present where required.
+* Amount and quantity are valid where supplied.
+* A completed status does not contain a contradictory pending reason.
+* A rejected status contains a rejection reason where required.
+* A partial status contains valid settled and remaining quantities.
+* Linked instruction or confirmation can be resolved where configured.
+* Contradictory status messages are detected.
+
+---
+
+# 22. MT549 Rules
+
+Validate:
+
+* Request reference is present.
+* Requested statement or status type is valid.
+* Account identification is present where required.
+* Date range is valid.
+* Start date is not after end date.
+* Requested scope is supported.
+* Settlement-party filters are valid.
+* Financial-instrument filters are valid.
+* Duplicate requests are detected.
+
+---
+
+# 23. MT54x Cross-Field Validation
+
+Implement:
+
+* Message type versus settlement direction
+* Message type versus payment type
+* Trade date versus settlement date
+* Original quantity versus settled quantity
+* Original quantity versus remaining quantity
+* Settlement amount versus amount currency
+* Deal-price currency versus settlement currency
+* Settlement amount versus quantity and deal price
+* Place of settlement versus settlement agent
+* Safekeeping account versus account owner
+* Buyer versus seller roles
+* Delivering versus receiving agent
+* Instruction reference versus confirmation reference
+* Instruction reference versus MT548 reference
+* Settlement status versus reason code
+* Status versus completion date
+* Cancellation indicator versus status
+* Free-of-payment type versus payment fields
+* Against-payment type versus mandatory amount fields
+* Partial settlement quantity arithmetic
+* Settlement-calendar and market-cutoff validation
+
+Support configurable rounding tolerance for amount calculations.
+
+---
+
+# 24. Reference Data
+
+Create versioned reference-data management for:
+
+* BIC directory
+* IBAN country rules
+* ISO currency codes
+* ISO country codes
+* Clearing systems
+* Clearing members
+* Payment purpose codes
+* Category-purpose codes
+* Charge bearer codes
+* Local instrument codes
+* Institution-specific limits
+* Branch permissions
+* Supported currency corridors
+* Holiday calendars
+* Market cutoff times
+* ISIN validation
+* Financial-instrument classification
+* Settlement transaction types
+* Settlement condition codes
+* Settlement status codes
+* Settlement reason codes
+* Places of settlement
+* CSD and ICSD identifiers
+* Securities account formats
+* Custodian BICs
+* Securities market calendars
+* Settlement-cycle configurations
+
+Create:
+
+```java
+public interface ReferenceDataProvider {
+
+    boolean isValidCurrency(
+            String currency,
+            LocalDate effectiveDate
+    );
+
+    boolean isValidCountry(
+            String country,
+            LocalDate effectiveDate
+    );
+
+    boolean isValidBic(
+            String bic,
+            LocalDate effectiveDate
+    );
+
+    boolean isValidIban(String iban);
+
+    Optional<BicRecord> findBic(
+            String bic,
+            LocalDate effectiveDate
+    );
+
+    Set<String> getAllowedValues(
+            String dataSetCode,
+            LocalDate effectiveDate
+    );
+}
+```
+
+Create:
+
+```java
+public interface SecuritiesReferenceDataProvider {
+
+    boolean isValidIsin(String isin);
+
+    boolean isValidSettlementStatus(
+            String status,
+            LocalDate effectiveDate
+    );
+
+    boolean isValidSettlementReason(
+            String status,
+            String reason,
+            LocalDate effectiveDate
+    );
+
+    boolean isValidPlaceOfSettlement(
+            String identifier,
+            LocalDate effectiveDate
+    );
+
+    Optional<SettlementMarketRecord> findSettlementMarket(
+            String identifier,
+            LocalDate effectiveDate
+    );
+
+    boolean isBusinessSettlementDate(
+            String marketIdentifier,
+            LocalDate settlementDate
+    );
+}
+```
+
+Support:
+
+* Effective dates
+* Expiry dates
+* Versioning
+* Maker-checker approval
+* CSV upload
+* Excel upload
+* Validation before publication
+* Redis caching
+* Cache invalidation after publication
+
+---
+
+# 25. Settlement Linkage Service
+
+Create a linkage service for:
+
+```text
+MT540 -> MT544
+MT541 -> MT545
+MT542 -> MT546
+MT543 -> MT547
+MT540–MT547 -> MT548
+MT549 -> related status or statement response
+```
+
+Use these matching fields:
+
+* Message reference
+* Related reference
+* Common reference
+* Account-owner reference
+* Sender BIC
+* Receiver BIC
+* ISIN
+* Quantity
+* Settlement date
+* Safekeeping account
+* Settlement amount
+* Currency
+
+Create:
+
+```java
+public interface SettlementMessageLinkageService {
+
+    Optional<LinkedSettlementMessage> findOriginalInstruction(
+            CanonicalSwiftMessage message
+    );
+
+    List<LinkedSettlementMessage> findConfirmations(
+            String instructionReference
+    );
+
+    List<LinkedSettlementMessage> findStatusAdvices(
+            String instructionReference
+    );
+
+    LinkageValidationResult validateLinkage(
+            CanonicalSwiftMessage currentMessage,
+            CanonicalSwiftMessage linkedMessage
+    );
+}
+```
+
+Detect:
+
+* Missing original instruction
+* Incorrect reference
+* Mismatched ISIN
+* Mismatched quantity
+* Mismatched date
+* Mismatched amount
+* Mismatched currency
+* Mismatched safekeeping account
+* Mismatched settlement parties
+* Duplicate confirmation
+* Contradictory status advice
+
+---
+
+# 26. Small Language Model Service
+
+Create a separate `model-inference` module.
+
+Support:
+
+* Multi-label error classification
+* Semantic consistency checking
+* Message-type mismatch detection
+* Probable missing-data detection
+* Field-combination analysis
+* Settlement-party role analysis
+* Status and reason consistency
+* Error explanation generation
+* Correction suggestions
+* Confidence scoring
+
+Create:
+
+```java
+public interface SemanticValidationModel {
+
+    SemanticValidationResult validate(
+            CanonicalSwiftMessage message,
+            List<ValidationError> deterministicErrors,
+            ModelInferenceContext context
+    );
+}
+```
+
+Create:
+
+```java
+public record SemanticValidationResult(
+        List<ValidationError> errors,
+        double anomalyScore,
+        String summary,
+        String modelName,
+        String modelVersion,
+        long inferenceTimeMilliseconds
+) {
+}
+```
+
+Model input must be:
+
+* Canonical
+* Masked
+* Normalized
+* Size-limited
+* Free from raw sensitive data
+* Versioned
+* Deterministically generated
+
+MT103 example:
+
+```text
+MESSAGE_STANDARD: MT
+MESSAGE_TYPE: MT103
+FIELD_20_PRESENT: true
+FIELD_23B: CRED
+FIELD_32A_DATE: 2026-07-16
+FIELD_32A_CURRENCY: USD
+FIELD_32A_AMOUNT_BUCKET: 1000-5000
+ORDERING_CUSTOMER_PRESENT: true
+BENEFICIARY_PRESENT: false
+CHARGE_BEARER: SHA
+DETERMINISTIC_ERRORS:
+- MISSING_BENEFICIARY
+```
+
+MT543 example:
+
+```text
+MESSAGE_STANDARD: MT
+MESSAGE_FAMILY: MT54X
+MESSAGE_TYPE: MT543
+BUSINESS_FUNCTION: DELIVER_AGAINST_PAYMENT
+DIRECTION: DELIVER
+PAYMENT_TYPE: AGAINST_PAYMENT
+ISIN_PRESENT: true
+QUANTITY_BUCKET: 1000-5000
+SETTLEMENT_AMOUNT_PRESENT: false
+SETTLEMENT_CURRENCY_PRESENT: false
+TRADE_DATE: 2026-07-14
+SETTLEMENT_DATE: 2026-07-16
+DELIVERING_AGENT_PRESENT: true
+RECEIVING_AGENT_PRESENT: true
+PLACE_OF_SETTLEMENT_PRESENT: true
+DETERMINISTIC_ERRORS:
+- SETTLEMENT_AMOUNT_REQUIRED
+```
+
+Require constrained JSON output:
+
+```json
+{
+  "findings": [
+    {
+      "errorCode": "PROBABLE_WRONG_SETTLEMENT_MESSAGE_TYPE",
+      "fieldPath": "messageType",
+      "severity": "WARNING",
+      "confidence": 0.91,
+      "explanation": "The message is marked as deliver against payment, but no settlement amount or currency is provided.",
+      "suggestion": "Provide the payment details or verify whether MT542 is the intended message type."
+    }
+  ],
+  "anomalyScore": 0.88,
+  "reviewRequired": true
+}
+```
+
+Validate model output against a strict schema.
+
+Handle:
+
+* Invalid JSON
+* Missing model
+* Tokenization failure
+* Model timeout
+* Unsupported model version
+* Low-confidence results
+* Excessive output size
+* Invalid error code
+* Model checksum mismatch
+
+The model must never override a deterministic result.
+
+---
+
+# 27. MT54x SLM Capabilities
+
+The model should identify:
+
+* Wrong MT54x message type
+* Direction inconsistent with message type
+* Free-of-payment message containing payment details
+* Against-payment message missing payment details
+* Buyer and seller roles appearing reversed
+* Delivering and receiving agents appearing reversed
+* Status inconsistent with reason code
+* Unreasonable settlement cycle
+* ISIN metadata inconsistent with instrument description
+* Amount inconsistent with quantity and price
+* Duplicate settlement-party roles
+* Confirmation inconsistent with instruction
+* MT548 inconsistent with linked instruction
+* Unusual combinations of market, currency, custodian and agent
+* Probable qualifier mapping errors
+* Missing contextual fields
+
+Model findings must remain advisory unless confirmed by a deterministic rule.
+
+---
+
+# 28. Anomaly Detection
+
+Create an anomaly-detection service using features such as:
+
+* Message type
+* Message version
+* Currency
+* Amount bucket
+* Sender BIC
+* Receiver BIC
+* Settlement market
+* ISIN category
+* Transaction time
+* Number of fields
+* Optional-field frequency
+* Purpose code
+* Charge bearer
+* Message length
+* Settlement cycle
+* Previous rejection patterns
+* Historical transaction pattern
+* Agent combination
+* Status transition
+
+Return:
+
+* Overall anomaly score
+* Reason codes
+* Feature-level contributions
+* Confidence
+* Recommended review status
+
+Do not use protected personal attributes.
+
+---
+
+# 29. Training Data and Fine-Tuning
+
+Create:
+
+* Java `training-data-service`
+* Python `model-training` module
+
+Support:
+
+* Valid synthetic messages
+* Invalid synthetic messages
+* Controlled error injection
+* Anonymized historical rejected messages
+* Human-reviewed model findings
+* False-positive examples
+* Standards-release-specific datasets
+* Training, validation and test splits
+* Dataset versioning
+* Dataset checksum
+* Data lineage
+* Reproducible training configuration
+
+Generate controlled corruptions:
+
+* Remove mandatory field
+* Invalid BIC
+* Invalid IBAN
+* Invalid ISIN
+* Invalid currency
+* Invalid amount
+* Wrong decimal separator
+* Invalid date
+* Duplicate reference
+* Swap debtor and creditor
+* Swap buyer and seller
+* Swap delivering and receiving agents
+* Contradictory remittance text
+* Wrong purpose code
+* Mix fields from different message types
+* Inconsistent transaction count
+* Inconsistent amount total
+* Missing agent
+* Invalid status and reason combination
+* Missing MT54x settlement amount
+* Contradictory free-of-payment fields
+* Incorrect linked reference
+* Mismatched instruction and confirmation
+
+Provide scripts for:
+
+* Dataset generation
+* Dataset validation
+* Masking
+* Tokenization
+* Fine-tuning
+* Evaluation
+* ONNX export
+* Quantization
+* Model packaging
+* Checksum generation
+
+Never train on unmasked production customer data.
+
+---
+
+# 30. Model Registry
+
+Create entities:
+
+## ModelArtifact
+
+Fields:
+
+* id
+* modelName
+* modelType
+* version
+* framework
+* storagePath
+* tokenizerPath
+* checksum
+* quantizationType
+* inputFormat
+* outputFormat
+* status
+* trainedDatasetVersion
+* precision
+* recall
+* f1Score
+* falsePositiveRate
+* inferenceLatency
+* createdBy
+* createdAt
+* approvedBy
+* approvedAt
+* activatedAt
+
+## ModelDeployment
+
+Fields:
+
+* id
+* modelArtifact
+* environment
+* status
+* trafficPercentage
+* activeFrom
+* activeTo
+* deployedBy
+* deployedAt
+* rollbackModelVersion
+
+Support:
+
+* Registration
+* Approval
+* Activation
+* Deactivation
+* Canary deployment
+* A/B testing
+* Rollback
+* Checksum verification
+* Model warm-up
+* Health checks
+
+Require maker-checker approval for model activation.
+
+---
+
+# 31. Validation Error and Result Models
+
+Create:
+
+```java
+public record ValidationError(
+        String ruleCode,
+        RuleSeverity severity,
+        ValidationStage stage,
+        String category,
+        String fieldPath,
+        String errorCode,
+        String message,
+        Object actualValue,
+        Object expectedValue,
+        String suggestion,
+        double confidence,
+        ErrorSource source,
+        boolean manualReviewRequired
+) {
+}
+```
+
+Create:
+
+```java
+public record MessageValidationResult(
+        UUID validationId,
+        String requestId,
+        String messageId,
+        MessageStandard standard,
+        String messageFamily,
+        String messageType,
+        String messageVersion,
+        ValidationStatus status,
+        int fatalCount,
+        int errorCount,
+        int warningCount,
+        int informationCount,
+        List<ValidationError> errors,
+        double anomalyScore,
+        String ruleSetVersion,
+        String schemaVersion,
+        String referenceDataVersion,
+        String modelVersion,
+        long processingTimeMilliseconds,
+        OffsetDateTime validatedAt
+) {
+}
+```
+
+Decision logic:
+
+```text
+Fatal deterministic error
+    -> INVALID
+
+Authoritative deterministic error
+    -> INVALID
+
+Warnings only
+    -> VALID_WITH_WARNINGS
+
+High-confidence model finding
+    -> REVIEW_REQUIRED
+
+Anomaly score above configured threshold
+    -> REVIEW_REQUIRED
+
+No errors
+    -> VALID
+
+Technical exception
+    -> TECHNICAL_FAILURE
+```
+
+---
+
+# 32. Validation Profiles
+
+Create profiles:
+
+* DEFAULT_MT
+* DEFAULT_MX
+* MT103_STRICT
+* CBPR_PLUS
+* HIGH_VALUE_PAYMENT
+* MT54X_DEFAULT
+* MT54X_STRICT
+* MT54X_INSTRUCTION
+* MT54X_CONFIRMATION
+* MT548_STATUS_ADVICE
+* MT549_STATUS_REQUEST
+* FREE_OF_PAYMENT_SETTLEMENT
+* AGAINST_PAYMENT_SETTLEMENT
+* HIGH_VALUE_SECURITIES_SETTLEMENT
+* CROSS_BORDER_SECURITIES_SETTLEMENT
+* TEST_ENVIRONMENT
+
+A profile defines:
+
+* Supported message types
+* Enabled validation stages
+* Rule sets
+* XSD selection policy
+* Reference-data version
+* Model usage
+* Anomaly threshold
+* Model confidence threshold
+* Warning threshold
+* Maximum processing time
+* Stop-on-fatal setting
+* Duplicate-detection period
+* Linkage requirement
+* Market-calendar validation
+* Cutoff-time validation
+* Manual-review rules
+* Amount-calculation tolerance
+
+---
+
+# 33. Duplicate Detection and Idempotency
+
+Use:
+
+* Request ID
+* Message ID
+* Transaction reference
+* Message reference
+* Sender BIC
+* Receiver BIC
+* Currency
+* Amount
+* ISIN
+* Quantity
+* Settlement date
+* Message hash
+
+Duplicate types:
+
+* Duplicate request
+* Duplicate message
+* Duplicate transaction
+* Possible duplicate
+* Retransmission
+* Duplicate confirmation
+* Duplicate status advice
+
+Use Redis for short-window detection.
+
+Use PostgreSQL for durable history.
+
+Support configurable detection windows.
+
+---
+
+# 34. Human Review and Feedback
+
+Create a manual-review queue.
+
+Reviewers can:
+
+* View validation findings
+* View masked message details
+* Accept a model finding
+* Reject a model finding
+* Mark false positive
+* Mark false negative
+* Correct error category
+* Correct severity
+* Add comments
+* Resolve review status
+
+Create:
+
+* ValidationReview
+* ValidationFindingReview
+* ModelFeedback
+* ReviewerDecision
+* FeedbackDatasetExport
+
+Create:
+
+```java
+public enum FeedbackDecision {
+    TRUE_POSITIVE,
+    FALSE_POSITIVE,
+    FALSE_NEGATIVE,
+    CORRECT_CATEGORY,
+    INCORRECT_CATEGORY,
+    CORRECT_SEVERITY,
+    INCORRECT_SEVERITY,
+    NEEDS_MORE_INFORMATION
+}
+```
+
+Feedback may be exported for future training.
+
+Do not automatically retrain or deploy a model from feedback.
+
+---
+
+# 35. REST APIs
+
+## Message validation
+
+```text
+POST /api/v1/swift/messages/validate
+POST /api/v1/swift/messages/validate/mt
+POST /api/v1/swift/messages/validate/mx
+POST /api/v1/swift/messages/validate/batch
+GET  /api/v1/swift/validations/{validationId}
+GET  /api/v1/swift/validations
+GET  /api/v1/swift/validations/{validationId}/errors
+POST /api/v1/swift/validations/{validationId}/revalidate
+```
+
+## MT54x
+
+```text
+POST /api/v1/swift/mt54x/validate
+POST /api/v1/swift/mt54x/validate/batch
+GET  /api/v1/swift/mt54x/validations/{validationId}
+GET  /api/v1/swift/mt54x/validations
+GET  /api/v1/swift/mt54x/validations/{validationId}/linkages
+POST /api/v1/swift/mt54x/validations/{validationId}/revalidate
+GET  /api/v1/swift/mt54x/instructions/{reference}/confirmations
+GET  /api/v1/swift/mt54x/instructions/{reference}/status-advices
+```
+
+Example request:
+
+```json
+{
+  "requestId": "SEC-REQ-20260716-0001",
+  "messageStandard": "MT",
+  "messageFamily": "MT54X",
+  "messageType": "MT543",
+  "messageVersion": "SR2026",
+  "validationProfile": "MT54X_STRICT",
+  "enableLinkageValidation": true,
+  "enableSemanticValidation": true,
+  "enableAnomalyDetection": true,
+  "message": "{1:F01...}{2:I543...}{4:...-}"
+}
+```
+
+## Rule management
+
+```text
+POST   /api/v1/rules
+PUT    /api/v1/rules/{id}
+GET    /api/v1/rules/{id}
+GET    /api/v1/rules
+POST   /api/v1/rules/{id}/submit
+POST   /api/v1/rules/{id}/approve
+POST   /api/v1/rules/{id}/reject
+POST   /api/v1/rules/{id}/publish
+POST   /api/v1/rules/{id}/activate
+POST   /api/v1/rules/{id}/suspend
+POST   /api/v1/rules/{id}/retire
+POST   /api/v1/rules/test
+GET    /api/v1/rules/{id}/versions
+```
+
+## Rule sets
+
+```text
+POST /api/v1/rule-sets
+PUT  /api/v1/rule-sets/{id}
+GET  /api/v1/rule-sets/{id}
+GET  /api/v1/rule-sets
+POST /api/v1/rule-sets/{id}/rules
+POST /api/v1/rule-sets/{id}/publish
+POST /api/v1/rule-sets/{id}/activate
+POST /api/v1/rule-sets/{id}/rollback
+```
+
+## Schema registry
+
+```text
+POST /api/v1/schemas
+GET  /api/v1/schemas
+GET  /api/v1/schemas/{id}
+POST /api/v1/schemas/{id}/approve
+POST /api/v1/schemas/{id}/activate
+POST /api/v1/schemas/{id}/deactivate
+```
+
+## Reference data
+
+```text
+POST /api/v1/reference-data
+POST /api/v1/reference-data/upload
+GET  /api/v1/reference-data
+POST /api/v1/reference-data/{id}/submit
+POST /api/v1/reference-data/{id}/approve
+POST /api/v1/reference-data/{id}/publish
+POST /api/v1/reference-data/{id}/activate
+```
+
+## Model management
+
+```text
+POST /api/v1/models
+GET  /api/v1/models
+GET  /api/v1/models/{id}
+POST /api/v1/models/{id}/submit
+POST /api/v1/models/{id}/approve
+POST /api/v1/models/{id}/activate
+POST /api/v1/models/{id}/deactivate
+POST /api/v1/models/{id}/rollback
+GET  /api/v1/models/active
+```
+
+## Review and feedback
+
+```text
+POST /api/v1/validations/{validationId}/feedback
+GET  /api/v1/reviews/pending
+GET  /api/v1/reviews/{reviewId}
+POST /api/v1/reviews/{reviewId}/decision
+GET  /api/v1/model-feedback
+POST /api/v1/model-feedback/export
+```
+
+Add pagination, filtering and sorting to list APIs.
+
+---
+
+# 36. Advanced Search
+
+Support filters:
+
+* Validation ID
+* Request ID
+* Message ID
+* Transaction reference
+* Settlement reference
+* Related reference
+* Message standard
+* Message family
+* Message type
+* Message version
+* Sender BIC
+* Receiver BIC
+* Currency
+* Amount range
+* ISIN
+* Quantity range
+* Settlement date range
+* Status
+* Error code
+* Rule code
+* Severity
+* Model version
+* Rule-set version
+* Schema version
+* Reference-data version
+* Validation date range
+* Review status
+* Anomaly-score range
+
+Use JPA Specifications or QueryDSL.
+
+Use secure hashes for searchable sensitive values where appropriate.
+
+---
+
+# 37. Security
+
+Implement:
+
+* OAuth2/JWT authentication
+* Role-based authorization
+* Method-level security
+* Mutual TLS support
+* TLS for all traffic
+* Encryption at rest
+* Secrets from environment variables or secret management
+* Field-level masking
+* Configurable retention
+* Request-size limits
+* Rate limiting
+* XXE protection
+* Secure model loading
+* Model checksum validation
+* Rule maker-checker segregation
+* Model maker-checker segregation
+* Reference-data maker-checker segregation
+* Access audit for sensitive records
+
+Never place the following in logs:
+
+* Raw SWIFT messages
+* Full account numbers
+* Full IBANs
+* Full securities accounts
+* Customer names
+* Full transaction references
+* Full remittance text
+* Authentication tokens
+
+Create reusable masking utilities.
+
+---
+
+# 38. Audit
+
+Create immutable audit records for:
+
+* Validation requests
+* Validation results
+* Rule execution
+* Rule creation and updates
+* Rule approval and activation
+* Schema changes
+* Reference-data changes
+* Model registration
+* Model deployment
+* Model inference
+* Review decisions
+* Feedback
+* Sensitive-data access
+* Duplicate detection
+* Settlement-message linkage
+
+Every audit record includes:
+
+* Event ID
+* Event type
+* Entity type
+* Entity ID
+* Actor
+* Timestamp
+* Correlation ID
+* Previous-state hash
+* New-state hash
+* Result
+* Reason
+* Source service
+* Source IP where legally permitted
+
+Do not store unmasked message content in audit tables.
+
+---
+
+# 39. Kafka
+
+Support optional asynchronous validation using topics:
+
+```text
+swift-message-received
+swift-message-parsed
+swift-validation-requested
+swift-validation-completed
+swift-validation-failed
+swift-review-required
+swift-rule-changed
+swift-rule-published
+swift-schema-published
+swift-reference-data-published
+swift-model-activated
+swift-model-feedback-created
+swift-settlement-linked
+swift-settlement-linkage-failed
+```
+
+Implement:
+
+* Idempotent consumers
+* Retry topics
+* Dead-letter topics
+* Correlation IDs
+* Event versioning
+* Duplicate-event protection
+* Consumer metrics
+* Schema evolution
+
+---
+
+# 40. Redis
+
+Use Redis for:
+
+* Active-rule cache
+* Rule-set cache
+* Reference-data cache
+* Schema metadata
+* Duplicate detection
+* Idempotency keys
+* Model metadata
+* Validation-result cache
+* Rate limiting
+* Linkage candidate cache
+
+Provide configurable TTL values.
+
+Support safe targeted cache invalidation.
+
+---
+
+# 41. Exception Handling
+
+Use `@RestControllerAdvice`.
+
+Handle:
+
+* Invalid request
+* Unsupported message type
+* Unsupported message version
+* MT parsing error
+* XML parsing error
+* XSD validation error
+* Rule configuration error
+* Rule workflow violation
+* Reference-data error
+* Duplicate request
+* Linkage error
+* Model inference error
+* Model workflow violation
+* Authorization error
+* Object-storage error
+* Technical failure
+
+Response format:
+
+```json
+{
+  "timestamp": "2026-07-16T10:20:30Z",
+  "status": 400,
+  "errorCode": "SWIFT_PARSE_ERROR",
+  "message": "The SWIFT message could not be parsed.",
+  "correlationId": "CORR-10001",
+  "details": [
+    {
+      "field": "block4",
+      "message": "The text-block terminator is missing."
+    }
+  ]
+}
+```
+
+Never expose stack traces or sensitive values.
+
+---
+
+# 42. Application Configuration
+
+Create validated `@ConfigurationProperties`.
+
+Example:
+
+```yaml
+swift-validator:
+  validation:
+    stop-on-fatal: true
+    maximum-errors: 500
+    default-profile: DEFAULT_MT
+    semantic-validation-enabled: true
+    anomaly-detection-enabled: true
+    linkage-validation-enabled: true
+
+  message:
+    maximum-size-bytes: 1048576
+    raw-message-retention-enabled: false
+
+  duplicate:
+    redis-window-seconds: 3600
+    database-window-days: 30
+
+  model:
+    enabled: true
+    model-path: /models/swift-error-classifier.onnx
+    tokenizer-path: /models/tokenizer
+    confidence-threshold: 0.85
+    review-threshold: 0.75
+    timeout-milliseconds: 1000
+    warmup-enabled: true
+
+  cache:
+    rules-ttl-seconds: 1800
+    reference-data-ttl-seconds: 3600
+    schemas-ttl-seconds: 3600
+    linkage-ttl-seconds: 1800
+
+  mt54x:
+    amount-tolerance: 0.01
+    validate-settlement-calendar: true
+    validate-market-cutoff: true
+    require-instruction-linkage: false
+
+  security:
+    raw-message-logging-enabled: false
+    masking-enabled: true
+```
+
+Fail startup when critical configuration is missing.
+
+---
+
+# 43. Observability
+
+Add metrics for:
+
+* Total validations
+* Messages by standard
+* Messages by family
+* Messages by type
+* Results by status
+* Errors by rule code
+* Errors by category
+* Errors by severity
+* Rule execution duration
+* MT parsing duration
+* MX parsing duration
+* XSD validation duration
+* Model inference duration
+* Model failures
+* Model confidence distribution
+* Anomaly-score distribution
+* Review-required count
+* False-positive count
+* Duplicate count
+* Linkage success and failure
+* Cache hit ratio
+* Kafka lag
+* Database latency
+
+Use structured JSON logs.
+
+Add trace IDs and correlation IDs.
+
+Secure Actuator endpoints.
+
+---
+
+# 44. Testing
+
+Generate unit and integration tests.
+
+## MT parser tests
+
+* Valid MT103
+* Valid MT202
+* Valid MT940
+* Invalid block order
+* Missing text block
+* Invalid tag
+* Multiline field
+* Repeated field
+* Unsupported message version
+
+## MX tests
+
+* Valid pacs.008
+* Invalid XML
+* Wrong namespace
+* Unsupported version
+* XSD failure
+* XXE prevention
+
+## MT54x parser tests
+
+* Valid MT540
+* Valid MT541
+* Valid MT542
+* Valid MT543
+* Valid MT544
+* Valid MT545
+* Valid MT546
+* Valid MT547
+* Valid MT548
+* Valid MT549
+* Missing mandatory sequence
+* Invalid sequence order
+* Unbalanced sequence marker
+* Invalid qualifier
+* Repeated non-repetitive qualifier
+* Unsupported option
+* Invalid amount
+* Invalid quantity
+* Invalid date
+* Invalid BIC
+* Invalid ISIN
+
+## MT54x business tests
+
+* MT540 with payment contradiction
+* MT541 without amount
+* MT542 with payment details
+* MT543 without currency
+* MT544 with mismatched instruction
+* MT545 with mismatched amount
+* MT546 with mismatched quantity
+* MT547 with mismatched date
+* MT548 without status
+* MT548 with invalid status and reason
+* MT549 with invalid date range
+* Trade date after settlement date
+* Zero quantity
+* Negative amount
+* Duplicate reference
+* Invalid place of settlement
+* Non-business settlement date
+* Partial-settlement inconsistency
+
+## Linkage tests
+
+* MT540 linked to MT544
+* MT541 linked to MT545
+* MT542 linked to MT546
+* MT543 linked to MT547
+* MT548 linked to instruction
+* Missing instruction
+* Incorrect reference
+* Duplicate confirmation
+* Contradictory status
+
+## Rule workflow tests
+
+* Maker creates
+* Maker submits
+* Maker cannot approve own rule
+* Checker approves
+* Publisher publishes
+* Activation
+* Rollback
+* Version creation
+* Optimistic-lock conflict
+
+## Model tests
+
+* Valid input
+* Invalid output
+* Timeout
+* Missing model
+* Checksum mismatch
+* Low-confidence finding
+* High-confidence finding
+* Model cannot override deterministic failure
+* Sensitive fields are masked
+* Wrong MT54x type prediction
+* Reversed settlement parties
+* Status and reason mismatch
+
+Use Testcontainers for PostgreSQL, Redis, Kafka and MinIO where practical.
+
+---
+
+# 45. Database Migrations
+
+Generate Flyway migrations for:
+
+* Validation rules
+* Rule sets
+* Rule-set mappings
+* Rule workflow
+* Validation profiles
+* Schema registry
+* Reference-data datasets
+* Reference-data versions
+* Reference-data entries
+* BIC directory
+* IBAN rules
+* ISIN reference data
+* Settlement markets
+* Settlement calendars
+* Settlement status and reason codes
+* Validation requests
+* Validation results
+* Validation errors
+* Rule-execution audit
+* Duplicate records
+* Settlement linkages
+* Model artifacts
+* Model deployments
+* Model inference audit
+* Manual reviews
+* Model feedback
+* Audit events
+* Idempotency records
+
+Include:
+
+* Primary keys
+* Foreign keys
+* Unique constraints
+* Check constraints
+* Effective-date indexes
+* Search indexes
+* Optimistic-lock fields
+* Created and updated timestamps
+
+---
+
+# 46. Docker Compose
+
+Generate Dockerfiles and `docker-compose.yml` for:
+
+* PostgreSQL
+* Redis
+* Kafka KRaft
+* MinIO
+* Backend services
+* Prometheus
+* Grafana
+
+Provide:
+
+* Health checks
+* Named volumes
+* Example environment variables
+* Startup instructions
+* Secure default configuration
+* No embedded production passwords
+
+---
+
+# 47. Kubernetes and Helm
+
+Generate:
+
+* Namespace
+* ConfigMap
+* Secret template
+* Deployment
+* Service
+* Ingress
+* HorizontalPodAutoscaler
+* PodDisruptionBudget
+* ServiceAccount
+* NetworkPolicy
+* PersistentVolumeClaim
+* Prometheus ServiceMonitor
+* Helm chart
+* Environment-specific Helm values
+
+Use:
+
+* Readiness probes
+* Liveness probes
+* Startup probes
+* Resource requests and limits
+* Rolling deployment
+* Graceful shutdown
+* Non-root user
+* Read-only root file system where possible
+* Restricted security context
+
+---
+
+# 48. Documentation
+
+Generate:
+
+* README
+* Architecture overview
+* Module guide
+* Local setup guide
+* Docker guide
+* Kubernetes guide
+* API guide
+* MT parser guide
+* MT54x parser guide
+* MX schema-registry guide
+* Rule-authoring guide
+* Maker-checker guide
+* Reference-data guide
+* Settlement-linkage guide
+* SLM training guide
+* Model deployment guide
+* Feedback guide
+* Security guide
+* Operations guide
+* Troubleshooting guide
+
+Include Mermaid diagrams for:
+
+* Architecture
+* Validation sequence
+* Rule workflow
+* Model lifecycle
+* MT54x instruction-confirmation linkage
+* Entity relationships
+* Deployment architecture
+
+---
+
+# 49. Development Standards
+
+Follow these standards:
+
+* Use Java records for immutable DTOs.
+* Use JPA entities only for persistence.
+* Do not expose entities from controllers.
+* Use constructor injection.
+* Do not use field injection.
+* Use MapStruct where useful.
+* Use transactional boundaries in services.
+* Use optimistic locking.
+* Avoid large service classes.
+* Follow SOLID principles.
+* Apply clean architecture.
+* Add JavaDoc to public interfaces.
+* Validate request DTOs.
+* Add pagination to list endpoints.
+* Avoid N+1 queries.
+* Add database indexes intentionally.
+* Keep model inference behind interfaces.
+* Make external dependencies replaceable.
+* Distinguish deterministic and AI findings.
+* Never log raw financial messages.
+* Write compilable code.
+* Do not leave incomplete placeholder methods except documented extension points.
+
+---
+
+# 50. Implementation Sequence
+
+Implement in phases.
+
+## Phase 1 – Foundation
+
+Generate:
+
+* Parent Maven project
+* Module POM files
+* Common enums
+* Common DTOs
+* PostgreSQL configuration
+* Redis configuration
+* Kafka configuration
+* MinIO configuration
+* Security foundation
+* Docker Compose
+* Initial Flyway migrations
+
+## Phase 2 – Canonical model and MT parser
+
+Generate:
+
+* Canonical message model
+* Generic MT parser
+* MT103 parser
+* MT202 parser
+* MT940 parser
+* Unit tests
+
+## Phase 3 – MT54x
+
+Generate:
+
+* Sequence-aware parser
+* Qualified-field model
+* MT540–MT549 classifier
+* Canonical securities model
+* Field extractors
+* Common rules
+* Message-specific rules
+* ISIN validation
+* Settlement reference data
+* Settlement linkage
+* REST APIs
+* Tests
+* Synthetic sample messages
+
+## Phase 4 – MX
+
+Generate:
+
+* Secure XML parser
+* Schema registry
+* XSD validator
+* pacs.008 support
+* pacs.009 support
+* pain.001 support
+* camt support
+* Tests
+
+## Phase 5 – Rule management
+
+Generate:
+
+* Rule entities
+* Repositories
+* Rule executors
+* Rule-set management
+* Maker-checker workflow
+* Versioning
+* Activation
+* Rollback
+* Audit
+* Tests
+
+## Phase 6 – Validation platform
+
+Generate:
+
+* Validation pipeline
+* Result aggregation
+* Profiles
+* Validation APIs
+* Search
+* Duplicate detection
+* Idempotency
+* Linkage validation
+* Audit
+
+## Phase 7 – Reference data
+
+Generate:
+
+* Reference-data entities
+* BIC validation
+* IBAN validation
+* ISIN validation
+* Currency validation
+* Status and reason validation
+* Market calendar
+* Cutoff validation
+* Import APIs
+* Cache handling
+
+## Phase 8 – Small Language Model
+
+Generate:
+
+* ONNX inference
+* Tokenizer integration
+* Model input generation
+* Output-schema validation
+* Model registry
+* Model approval
+* Activation
+* Rollback
+* Semantic-validation integration
+* Tests
+
+## Phase 9 – Anomaly and feedback
+
+Generate:
+
+* Anomaly model
+* Manual-review queue
+* Feedback
+* Training-data export
+* Model evaluation metrics
+
+## Phase 10 – Production hardening
+
+Generate:
+
+* Observability
+* Security hardening
+* Kubernetes
+* Helm
+* Performance tests
+* Full documentation
+
+After every phase:
+
+1. Compile all affected modules.
+2. Run tests.
+3. Resolve compilation errors.
+4. Report generated files.
+5. Explain design decisions.
+6. Identify remaining extension points.
+7. Do not proceed with broken builds.
+
+---
+
+# 51. Initial Coding-Agent Deliverable
+
+For the first implementation response, generate:
+
+1. Complete Maven multi-module structure
+2. Parent `pom.xml`
+3. Module `pom.xml` files
+4. Common enums
+5. Canonical message models
+6. MT54x canonical model
+7. Validation request DTO
+8. Validation response DTO
+9. Validation error model
+10. Generic MT base models
+11. MT54x sequence models
+12. Parser interfaces
+13. Validation pipeline interfaces
+14. Rule-engine interfaces
+15. Rule entities
+16. Rule-set entities
+17. PostgreSQL configuration
+18. Redis configuration
+19. Kafka configuration
+20. MinIO configuration
+21. Initial Flyway migrations
+22. Docker Compose
+23. README
+24. Sample MT103 message
+25. Sample pacs.008 message
+26. Synthetic MT540–MT549 sample messages
+
+Generate complete source code with package names, imports, configuration and tests.
+
+---
+
+# 52. Final Mandatory Constraints
+
+Always enforce:
+
+* Deterministic rules are authoritative.
+* AI findings include confidence and model version.
+* AI findings are clearly marked.
+* AI does not silently modify messages.
+* AI does not approve deterministic failures.
+* High-risk findings require human review.
+* Customer data is masked before model inference.
+* Raw production data is not used for training without approved anonymisation.
+* Rule, schema, reference-data and model versions are stored in every result.
+* Every validation decision is reproducible.
+* Every configuration change is auditable.
+* Model files require checksum verification.
+* Rules require maker-checker approval.
+* Models require maker-checker approval.
+* Effective dates and time zones are explicit.
+* The application fails safely when required artifacts are missing.
+* Sensitive values never appear in logs or API error messages.
+* All generated code must compile and include meaningful tests.
+
+Generate the platform incrementally, beginning with the initial coding-agent deliverable, and maintain a working build after every implementation phase.

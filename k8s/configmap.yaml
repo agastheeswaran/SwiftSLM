@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: swift-validator-config
+  namespace: swift-validator
+data:
+  SPRING_PROFILES_ACTIVE: prod
+  SWIFT_VALIDATOR_DEFAULT_PROFILE: DEFAULT_MT
